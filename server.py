@@ -77,6 +77,7 @@ def load_models_catalog():
                         "enum_aliases": dict(data.get("enum_aliases") or {}),
                         "models": dict(data.get("models") or {}),
                         "quota_groups": list(data.get("quota_groups") or []),
+                        "legacy_aliases": list(data.get("legacy_aliases") or []),
                     }
                     _catalog_cache["mtime"] = st.st_mtime
         except FileNotFoundError:
@@ -86,11 +87,30 @@ def load_models_catalog():
         return _catalog_cache["data"]
 
 
-def resolve_model_entry(raw_model: str, catalog: dict):
+def version_tuple(version: str):
+    """'1.2.0' -> (1, 2, 0); missing or malformed parts count as 0."""
+    parts = []
+    for piece in str(version or "").split(".")[:3]:
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def legacy_alias(raw_model: str, client_version: str, catalog: dict) -> str:
+    """Model key as reported by an old client whose model table named it wrongly (`legacy_aliases`)."""
+    for rule in catalog.get("legacy_aliases") or []:
+        before = rule.get("before_client_version")
+        aliases = rule.get("aliases") or {}
+        if before and raw_model in aliases and version_tuple(client_version) < version_tuple(before):
+            return str(aliases[raw_model])
+    return raw_model
+
+
+def resolve_model_entry(raw_model: str, catalog: dict, client_version: str = ""):
     aliases = catalog.get("enum_aliases") or {}
     models = catalog.get("models") or {}
 
-    canonical = raw_model
+    canonical = legacy_alias(raw_model, client_version, catalog)
     if canonical in aliases:
         canonical = aliases[canonical]
     elif canonical.startswith("model-") and canonical[6:] in aliases:
@@ -132,13 +152,17 @@ def compute_usd(input_t: int, output_t: int, cache_t: int, thought_t: int, fallb
     return round(usd, 6)
 
 
+def row_client_version(row) -> str:
+    return row["client_version"] if "client_version" in row.keys() else ""
+
+
 def priced_row(row, catalog):
     """Returns (canonical_model, display_name, usd, in, out, cache, thought) for a usage row."""
     in_t = int(row["input_tokens"] or 0)
     out_t = int(row["output_tokens"] or 0)
     cache_t = int(row["cache_read_tokens"] or 0)
     think_t = int(row["thought_tokens"] or 0)
-    canonical, display_name, spec = resolve_model_entry(row["model"], catalog)
+    canonical, display_name, spec = resolve_model_entry(row["model"], catalog, row_client_version(row))
     usd = compute_usd(in_t, out_t, cache_t, think_t, float(row["estimated_usd"] or 0.0), spec)
     return canonical, display_name, usd, in_t, out_t, cache_t, think_t
 
@@ -561,7 +585,7 @@ def build_board(range_key: str, range_start: datetime.date, range_end: datetime.
         daily_rows = conn.execute(
             """
             SELECT member, device_hash, date, model, input_tokens, output_tokens,
-                   cache_read_tokens, thought_tokens, estimated_usd, updated_at
+                   cache_read_tokens, thought_tokens, estimated_usd, updated_at, client_version
             FROM daily_usage WHERE date >= ? AND date <= ?
             """,
             (fetch_start, today_str),
@@ -569,7 +593,7 @@ def build_board(range_key: str, range_start: datetime.date, range_end: datetime.
         hourly_rows = conn.execute(
             """
             SELECT member, date, hour, model, input_tokens, output_tokens,
-                   cache_read_tokens, thought_tokens, estimated_usd
+                   cache_read_tokens, thought_tokens, estimated_usd, client_version
             FROM hourly_usage WHERE date >= ? AND date <= ?
             """,
             (range_start.isoformat(), range_end_str),
@@ -605,7 +629,7 @@ def build_board(range_key: str, range_start: datetime.date, range_end: datetime.
 
     model_names = {}
     for r in daily_rows:
-        canonical, display_name, _ = resolve_model_entry(r["model"], catalog)
+        canonical, display_name, _ = resolve_model_entry(r["model"], catalog, row_client_version(r))
         model_names[canonical] = display_name
     all_members = sorted({r["member"] for r in daily_rows} | {q["member"] for q in quota["current"]}, key=str.lower)
 

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11.3",
+  "version": "2026-12-11.4",
   "enum_aliases": {
     "342": "gpt-oss-120b",
     "1319": "gemini-3.8-flash",
@@ -25,6 +25,15 @@
     "1669": "gemini-4-hydrogen",
     "orchestrator-neon": "gemini-4-neon"
   },
+  "legacy_aliases": [
+    {
+      "before_client_version": "1.3.0",
+      "aliases": {
+        "gemini-3.8-flash": "gemini-4-neon",
+        "gemini-3.1-flash-lite": "gemini-4-carbon"
+      }
+    }
+  ],
   "quota_groups": [
     {
       "name": "Gemini Models",
