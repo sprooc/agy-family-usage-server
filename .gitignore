@@ -1,0 +1,5 @@
+deploy.env
+data/
+*.db
+*.db-*
+__pycache__/
