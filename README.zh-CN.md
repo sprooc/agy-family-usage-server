@@ -70,7 +70,7 @@ CONF
 
 `models_catalog.json` 分三部分：
 
-- `enum_aliases`：客户端上报的数字模型编号 → 规范的模型名。看板上出现 `model-<编号>` 时，在这里加上对应关系，已存的数据会立即按新名称重新归类和计价。
+- `enum_aliases`：上报的模型名或数字编号 → 规范的模型名。客户端按 Antigravity 的模型标签命名（`Gemini 4 Neon (XHigh)` → `gemini-4-neon`），所以这里主要用于不是模型名的标签（如 `orchestrator-neon`），以及以 `model-<编号>` 上报的记录。Google 会随时调整数字编号，编号条目只是尽力而为的兜底。修改后，已存的数据会立即重新归类和计价。
 - `models`：每个模型的显示名、提供方和价格（每百万输入 / 输出 / 缓存读取 / 思考 Token 的美元价格）。
 - `quota_groups`：模型属于 `agy usage` 的哪个额度分组，先按提供方匹配，再按编号前缀匹配（也可以在模型条目里直接写 `quota_group`）。看板据此在某个分组的额度折线下只显示该分组的用量。
 
