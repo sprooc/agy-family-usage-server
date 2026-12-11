@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<title>AGY Usage</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f3f4f6;
+    --hover: #f0f1f3;
+    --border: #e6e8eb;
+    --border-strong: #d4d7dc;
+    --text: #111827;
+    --text-2: #4b5563;
+    --text-3: #6b7280;
+    --grid: #eef0f2;
+    --axis: #c9cdd3;
+    --ink-line: #111827;
+    --accent: #257de0;
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }
+  html, body { margin: 0; background: var(--page); color: var(--text); font-family: var(--font); font-size: 13px; line-height: 20px; }
+  button, select, input { font: inherit; color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 56px; }
+  .num { font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+
+  /* Header */
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--text); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 17px; height: 17px; }
+  h1 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 650; white-space: nowrap; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; display: inline-grid; place-items: center; color: var(--text-2); padding: 0; box-shadow: var(--shadow); }
+  .icon-btn:hover { background: var(--hover); color: var(--text); }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn.spin svg { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Segmented controls: fixed button widths so switching language never moves anything */
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 2px; gap: 2px; height: 32px; flex: none; }
+  .seg button { border: 0; background: transparent; height: 28px; min-width: 60px; padding: 0 10px; border-radius: 6px;
+    cursor: pointer; color: var(--text-3); font-size: 12.5px; line-height: 28px; white-space: nowrap; }
+  .seg button:hover:not(:disabled):not(.on) { color: var(--text); }
+  .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,0.10), 0 0 0 1px rgba(16,24,40,0.04); }
+  .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .seg.tight button { min-width: 40px; padding: 0 8px; }
+  .seg.wide button { min-width: 78px; }
+  .seg.icons button { min-width: 32px; padding: 0; display: inline-grid; place-items: center; }
+  .seg.icons svg { width: 15px; height: 15px; }
+  select.sel { height: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0 8px;
+    font-size: 12.5px; color: var(--text); max-width: 180px; }
+
+  /* Filters */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .picker { position: relative; }
+  .picker-btn { height: 32px; width: 232px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px;
+    border: 1px solid var(--border); background: var(--surface); border-radius: 8px; cursor: pointer; box-shadow: var(--shadow); }
+  .picker-btn:hover { border-color: var(--border-strong); }
+  .picker-btn svg { width: 15px; height: 15px; color: var(--text-3); flex: none; }
+  .picker-btn .lbl { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 550; }
+  .pop { position: absolute; top: 38px; left: 0; z-index: 15; width: 280px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,0.12); padding: 6px; }
+  .pop-row { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px;
+    border: 0; background: transparent; border-radius: 6px; cursor: pointer; text-align: left; }
+  .pop-row:hover { background: var(--hover); }
+  .pop-row .check { width: 16px; height: 16px; color: var(--text); visibility: hidden; }
+  .pop-row.on { font-weight: 600; }
+  .pop-row.on .check { visibility: visible; }
+  .pop-custom { border-top: 1px solid var(--border); margin-top: 6px; padding: 10px 4px 4px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+  .pop-custom input { height: 32px; border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; font-size: 12px; min-width: 0; background: var(--surface); }
+  .pop-custom .dash { color: var(--text-3); }
+  .pop-custom .btn-primary { grid-column: 1 / -1; height: 32px; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; height: 110px; box-shadow: var(--shadow); min-width: 0; }
+  .kpi-label { color: var(--text-3); font-size: 12px; line-height: 18px; height: 18px; white-space: nowrap; }
+  .kpi-value { font-size: 26px; line-height: 34px; height: 34px; font-weight: 650; margin-top: 6px; letter-spacing: -0.4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+  .kpi-foot { color: var(--text-3); font-size: 12px; line-height: 18px; height: 18px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); transition: opacity 0.2s; min-width: 0; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 32px; margin-bottom: 12px; }
+  .card-title { font-size: 14px; line-height: 20px; font-weight: 650; }
+  .card-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .grid-2 > .card { margin-bottom: 0; }
+  .loading .card, .loading .kpi { opacity: 0.6; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); margin-top: 10px; min-height: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key-rect { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+  .key-line { width: 14px; height: 2px; border-radius: 2px; display: inline-block; flex: none; }
+
+  /* Chart */
+  .chart-box { position: relative; width: 100%; }
+  .chart-box svg { display: block; width: 100%; overflow: visible; }
+  .chart-box svg text { fill: var(--text-3); font-size: 11px; font-family: var(--font); }
+  .overlay { cursor: crosshair; outline: none; }
+  .overlay:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tooltip { position: absolute; pointer-events: none; z-index: 30; min-width: 170px; max-width: 280px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; box-shadow: 0 10px 28px rgba(16,24,40,0.14); font-size: 12px; display: none; }
+  .tooltip .tt-title { color: var(--text-3); margin-bottom: 5px; }
+  .tooltip .tt-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; line-height: 20px; }
+  .tooltip .tt-row b { font-weight: 650; color: var(--text); text-align: right; }
+  .tooltip .tt-row span.name { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tooltip .tt-sep { border-top: 1px solid var(--border); margin: 5px 0; }
+
+  /* Table view */
+  .table-wrap { overflow: auto; max-height: 380px; border: 1px solid var(--border); border-radius: 8px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data th, table.data td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.data th { position: sticky; top: 0; background: var(--surface-2); color: var(--text-2); font-weight: 600; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+
+  /* Ranking */
+  .rank-list { display: flex; flex-direction: column; }
+  .rank-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 92px; gap: 12px; align-items: center; height: 52px; padding: 0 8px; border-radius: 8px; }
+  .rank-row + .rank-row { border-top: 1px solid var(--grid); }
+  .rank-row:hover { background: var(--hover); }
+  .rank-no { color: var(--text-3); font-weight: 600; text-align: center; }
+  .rank-no.top { color: var(--text); }
+  .who-name { font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .track { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+  .track i { display: block; height: 100%; border-radius: 999px; }
+  .rank-row .track { margin-top: 6px; }
+  .amount { text-align: right; line-height: 18px; }
+  .amount b { font-size: 14px; font-weight: 650; }
+  .amount div { color: var(--text-3); font-size: 11.5px; }
+
+  /* Quota */
+  .q-group + .q-group { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--grid); }
+  .q-name { font-weight: 600; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-bar { display: grid; grid-template-columns: 40px minmax(0, 1fr) 58px 72px; gap: 10px; align-items: center; height: 28px; }
+  .q-bar .win { color: var(--text-3); font-size: 12px; }
+  .q-bar .track { height: 8px; }
+  .q-bar .val { text-align: right; font-weight: 650; white-space: nowrap; }
+  .q-bar .reset { text-align: right; color: var(--text-3); font-size: 11.5px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .q-bar .reset svg { width: 12px; height: 12px; }
+  .status-icon { font-style: normal; margin-right: 3px; font-size: 11px; }
+
+  /* Time of day */
+  .tod-segments { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tod-seg { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .tod-seg .label { color: var(--text-3); font-size: 12px; display: flex; justify-content: space-between; height: 20px; }
+  .tod-seg .value { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px; height: 26px; }
+  .tod-seg .value b { font-size: 18px; font-weight: 650; }
+  .tod-seg .value span { color: var(--text-3); font-size: 12px; }
+  .tod-seg .track { margin-top: 6px; height: 4px; }
+  .tod-seg .track i { background: var(--accent); }
+  .heat { display: grid; gap: 3px; font-size: 11px; color: var(--text-2); }
+  .heat .row-label { padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; height: 22px; }
+  .heat .cell { height: 22px; border-radius: 4px; background: var(--surface-2); outline: none; }
+  .heat .cell:hover, .heat .cell:focus-visible { box-shadow: 0 0 0 2px var(--text); }
+  .heat .col-label { text-align: center; color: var(--text-3); font-size: 10px; height: 16px; line-height: 16px; }
+  .heat-scale { display: flex; align-items: center; gap: 8px; justify-content: flex-end; margin-top: 10px; font-size: 11px; color: var(--text-3); }
+  .heat-scale .ramp { width: 120px; height: 8px; border-radius: 999px; }
+
+  .empty { color: var(--text-3); text-align: center; padding: 28px 8px; }
+  .error-bar { display: none; background: #fdecec; border: 1px solid #f5c2c2; color: #a52a2a; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+
+  /* Login */
+  .modal-bg { position: fixed; inset: 0; background: rgba(246,247,249,0.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+  .modal { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 16px 40px rgba(16,24,40,0.12); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .modal h2 { margin: 0; font-size: 16px; line-height: 24px; }
+  .modal input { width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 14px; }
+  .modal input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .btn-primary { border: 0; border-radius: 8px; height: 36px; padding: 0 16px; background: var(--text); color: #fff; font-weight: 600; cursor: pointer; }
+  .btn-primary:hover { background: #1f2937; }
+  .modal .btn-primary { width: 100%; margin-top: 12px; }
+  .modal .err { color: var(--critical); font-size: 12px; height: 18px; line-height: 18px; margin-top: 6px; }
+
+  @media (max-width: 960px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .tod-segments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 16px 12px 40px; }
+    .kpi-value { font-size: 21px; }
+    .picker-btn { width: 200px; }
+    .q-bar { grid-template-columns: 36px minmax(0, 1fr) 52px; }
+    .q-bar .reset { display: none; }
+  }
+  @media (forced-colors: active) { .track i, .key-rect, .dot { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>
+      </div>
+      <h1 data-i18n="title"></h1>
+    </div>
+    <div class="actions">
+      <div class="seg tight" id="langSeg" role="group" aria-label="Language">
+        <button type="button" data-v="zh" lang="zh-CN">中</button>
+        <button type="button" data-v="en" lang="en">EN</button>
+      </div>
+      <button class="icon-btn" id="refreshBtn" type="button" data-i18n-label="refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="logoutBtn" type="button" data-i18n-label="token">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="error-bar" id="errorBar"></div>
+
+  <div class="filters">
+    <div class="picker" id="picker">
+      <button class="picker-btn" id="rangeBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="lbl num" id="rangeLabel"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="pop" id="rangePop" hidden>
+        <div id="presetList"></div>
+        <div class="pop-custom">
+          <input type="date" id="fromInput" class="num" />
+          <span class="dash">–</span>
+          <input type="date" id="toInput" class="num" />
+          <button class="btn-primary" id="applyRange" type="button" data-i18n="apply"></button>
+        </div>
+      </div>
+    </div>
+    <div class="seg wide" id="metricSeg">
+      <button type="button" data-v="usd" data-i18n="metricUsd"></button>
+      <button type="button" data-v="tokens" data-i18n="metricTokens"></button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title" data-i18n="usage"></div>
+      <div class="card-tools">
+        <div class="seg tight" id="granSeg">
+          <button type="button" data-v="1h">1h</button>
+          <button type="button" data-v="5h">5h</button>
+          <button type="button" data-v="1d">1d</button>
+        </div>
+        <div class="seg wide" id="stackSeg">
+          <button type="button" data-v="member" data-i18n="byMember"></button>
+          <button type="button" data-v="model" data-i18n="byModel"></button>
+        </div>
+        <select class="sel" id="quotaGroupSel"></select>
+        <div class="seg icons" id="viewSeg">
+          <button type="button" data-v="chart" data-i18n-label="viewChart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-8"/></svg></button>
+          <button type="button" data-v="table" data-i18n-label="viewTable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-box" id="mainChart"></div>
+    <div id="mainTable" hidden></div>
+    <div class="legend" id="mainLegend"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head"><div class="card-title" data-i18n="ranking"></div></div>
+      <div class="rank-list" id="rankList"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div class="card-title" data-i18n="quota"></div></div>
+      <div id="quotaPanel"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><div class="card-title" data-i18n="tod"></div></div>
+    <div class="tod-segments" id="todSegments"></div>
+    <div class="heat" id="heatmap"></div>
+    <div class="heat-scale" id="heatScale"></div>
+  </section>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<div class="modal-bg" id="loginModal">
+  <form class="modal" id="loginForm">
+    <div class="modal-head">
+      <h2 data-i18n="title"></h2>
+      <div class="seg tight" id="loginLangSeg">
+        <button type="button" data-v="zh" lang="zh-CN">中</button>
+        <button type="button" data-v="en" lang="en">EN</button>
+      </div>
+    </div>
+    <input id="tokenInput" type="password" autocomplete="current-password" />
+    <div class="err" id="loginErr"></div>
+    <button class="btn-primary" type="submit" data-i18n="loginBtn"></button>
+  </form>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // i18n (keep labels short: the layout reserves fixed widths for them)
+  // ---------------------------------------------------------------------------
+  const I18N = {
+    en: {
+      title: 'AGY Usage', refresh: 'Refresh', token: 'Token',
+      rangeToday: 'Today', range7d: 'Last 7 days', range30d: 'Last 30 days', range90d: 'Last 90 days', apply: 'Apply',
+      metricUsd: 'USD', metricTokens: 'Tokens', byMember: 'Members', byModel: 'Models', viewChart: 'Chart', viewTable: 'Table',
+      usage: 'Usage', ranking: 'Ranking', quota: 'Quota', tod: 'Time of day',
+      kpiTotal: 'Total', kpiMembers: 'Active members', kpiTop: 'Top member', kpiQuota: 'Weekly quota left',
+      quotaLine: 'Weekly quota left', weekly: 'Week', fiveH: '5h',
+      night: 'Night', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening',
+      allModels: 'All models', noData: 'No data', input: 'Input', output: 'Output', cache: 'Cache', thought: 'Thinking', total: 'Total', other: 'Other',
+      devices: 'Devices', lastSync: 'Last sync', time: 'Time',
+      loginBtn: 'Enter', loginBad: 'Invalid token', netErr: 'Failed to load: {e}', tokenPh: 'Shared token',
+      justNow: 'just now', minAgo: '{n}m ago', hAgo: '{n}h ago', dAgo: '{n}d ago', unitD: 'd', unitH: 'h', unitM: 'm',
+      low: 'Low', critical: 'Almost out', updated: 'Updated {t}',
+    },
+    zh: {
+      title: 'AGY 用量排行', refresh: '刷新', token: '口令',
+      rangeToday: '今天', range7d: '近 7 天', range30d: '近 30 天', range90d: '近 90 天', apply: '应用',
+      metricUsd: '金额', metricTokens: 'Token', byMember: '成员', byModel: '模型', viewChart: '图表', viewTable: '表格',
+      usage: '用量', ranking: '排行', quota: '额度', tod: '时段',
+      kpiTotal: '总用量', kpiMembers: '活跃成员', kpiTop: '用量第一', kpiQuota: '周剩余额度',
+      quotaLine: '周剩余额度', weekly: '周', fiveH: '5h',
+      night: '凌晨', morning: '上午', afternoon: '下午', evening: '晚上',
+      allModels: '全部模型', noData: '暂无数据', input: '输入', output: '输出', cache: '缓存', thought: '思考', total: '合计', other: '其他',
+      devices: '设备', lastSync: '最近同步', time: '时间',
+      loginBtn: '进入', loginBad: '口令错误', netErr: '加载失败：{e}', tokenPh: '群共享口令',
+      justNow: '刚刚', minAgo: '{n} 分钟前', hAgo: '{n} 小时前', dAgo: '{n} 天前', unitD: '天', unitH: '时', unitM: '分',
+      low: '偏低', critical: '即将用尽', updated: '更新于 {t}',
+    },
+  };
+  const PRESETS = ['today', '7d', '30d', '90d'];
+  const PRESET_KEY = { today: 'rangeToday', '7d': 'range7d', '30d': 'range30d', '90d': 'range90d' };
+
+  const LS = { token: 'agyBoardToken', lang: 'agyBoardLang', prefs: 'agyBoardPrefs' };
+  const legacyToken = localStorage.getItem('agy_family_board_token');
+  const state = {
+    lang: localStorage.getItem(LS.lang) || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'),
+    token: localStorage.getItem(LS.token) || legacyToken || '',
+    range: '7d', from: '', to: '', metric: 'usd', gran: '', stackBy: 'member', view: 'chart', quotaGroup: '',
+    data: null, loading: false, lastOk: 0,
+  };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(LS.prefs) || '{}')); } catch (_) {}
+  if (state.range !== 'custom' && !PRESETS.includes(state.range)) state.range = '7d';
+
+  const t = (key, vars) => {
+    let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    if (vars) for (const [k, v] of Object.entries(vars)) str = str.replace(`{${k}}`, v);
+    return str;
+  };
+  const savePrefs = () => localStorage.setItem(LS.prefs, JSON.stringify({
+    range: state.range, from: state.from, to: state.to, metric: state.metric, gran: state.gran,
+    stackBy: state.stackBy, view: state.view, quotaGroup: state.quotaGroup,
+  }));
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style') el.style.cssText = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const c of children.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return el;
+  }
+  function s(tag, attrs) {
+    const el = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+    return el;
+  }
+  const svgText = (attrs, text) => Object.assign(s('text', attrs), { textContent: text });
+
+  // Categorical slots (light mode), assigned by the member's index in the stable member list.
+  const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+  const OTHER_COLOR = '#9ca3af';
+  const HEAT_RAMP = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac'];
+  const SH_OFFSET = 8 * 3600 * 1000;
+
+  const fmtUsd = (v) => {
+    v = Number(v || 0);
+    if (v >= 1000) return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    if (v >= 100) return '$' + v.toFixed(1);
+    if (v >= 1) return '$' + v.toFixed(2);
+    if (v > 0) return '$' + v.toFixed(3);
+    return '$0';
+  };
+  const fmtTok = (v) => {
+    v = Number(v || 0);
+    if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (v >= 1e6) return (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + 'M';
+    if (v >= 1e3) return (v / 1e3).toFixed(v >= 1e5 ? 0 : 1) + 'K';
+    return String(Math.round(v));
+  };
+  const fmtMetric = (v) => (state.metric === 'usd' ? fmtUsd(v) : fmtTok(v));
+  const fmtAlt = (usd, tok) => (state.metric === 'usd' ? `${fmtTok(tok)} tokens` : fmtUsd(usd));
+  const fmtPct = (f) => (f == null ? '—' : (f * 100).toFixed(f >= 0.995 || f === 0 ? 0 : 1) + '%');
+  const pick = (pair) => (pair ? (state.metric === 'usd' ? pair[0] : pair[1]) : 0);
+  const rankValue = (r) => (state.metric === 'usd' ? r.total_usd : r.total_tokens);
+  const modelValue = (m) => (state.metric === 'usd' ? m.estimated_usd : m.total_tokens);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const shParts = (ms) => { const d = new Date(ms + SH_OFFSET); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; };
+  const fmtDay = (ms) => { const p = shParts(ms); return `${p.mo}/${p.d}`; };
+  const fmtHour = (ms) => `${pad2(shParts(ms).h)}:00`;
+  const fmtBucket = (ms, gran) => (gran === '1d' ? fmtDay(ms) : `${fmtDay(ms)} ${fmtHour(ms)}`);
+  function fmtBucketRange(ms, bucketMs, gran) {
+    if (gran === '1d') { const p = shParts(ms); return `${p.y}-${pad2(p.mo)}-${pad2(p.d)}`; }
+    return `${fmtDay(ms)} ${fmtHour(ms)} – ${fmtHour(ms + bucketMs)}`;
+  }
+  const shToday = () => { const p = shParts(Date.now()); return `${p.y}-${pad2(p.mo)}-${pad2(p.d)}`; };
+  function fmtAgo(iso) {
+    const ms = Date.parse(iso || '');
+    if (!Number.isFinite(ms)) return '—';
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return t('justNow');
+    if (m < 60) return t('minAgo', { n: m });
+    if (m < 48 * 60) return t('hAgo', { n: Math.round(m / 60) });
+    return t('dAgo', { n: Math.round(m / 1440) });
+  }
+  function fmtDuration(ms) {
+    const m = Math.max(0, Math.round(ms / 60000));
+    const d = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60), mm = m % 60;
+    if (d > 0) return `${d}${t('unitD')}${hh}${t('unitH')}`;
+    if (hh > 0) return `${hh}${t('unitH')}${mm}${t('unitM')}`;
+    return `${mm}${t('unitM')}`;
+  }
+  function memberColor(name) {
+    const idx = (state.data?.members || []).indexOf(name);
+    return idx >= 0 && idx < PALETTE.length ? PALETTE[idx] : OTHER_COLOR;
+  }
+  const modelName = (k) => (state.data?.model_names || {})[k] || k;
+  const quotaColor = (f) => (f < 0.15 ? 'var(--critical)' : f < 0.35 ? 'var(--warning)' : 'var(--accent)');
+  const quotaStatus = (f) => (f < 0.15 ? 'critical' : f < 0.35 ? 'low' : '');
+  const statusIcon = (f) => {
+    const st = quotaStatus(f);
+    return st ? h('i', { class: 'status-icon', title: t(st), 'aria-label': t(st) }, st === 'critical' ? '⛔' : '⚠') : null;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Tooltip
+  // ---------------------------------------------------------------------------
+  const tip = $('tooltip');
+  function showTip(build, clientX, clientY) {
+    tip.replaceChildren();
+    build(tip);
+    tip.style.display = 'block';
+    const r = tip.getBoundingClientRect();
+    let x = clientX + 14, y = clientY + 14;
+    if (x + r.width > window.innerWidth - 8) x = clientX - r.width - 14;
+    if (y + r.height > window.innerHeight - 8) y = Math.max(8, clientY - r.height - 14);
+    tip.style.left = `${x + window.scrollX}px`;
+    tip.style.top = `${y + window.scrollY}px`;
+  }
+  const hideTip = () => { tip.style.display = 'none'; };
+  const tipRow = (color, name, value) => h('div', { class: 'tt-row' },
+    color ? h('i', { class: 'key-line', style: `background:${color}` }) : h('i'),
+    h('span', { class: 'name' }, name), h('b', { class: 'num' }, value));
+  function hoverTip(el, build) {
+    el.addEventListener('pointermove', (e) => showTip(build, e.clientX, e.clientY));
+    el.addEventListener('pointerleave', hideTip);
+    el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTip(build, r.right - 40, r.bottom); });
+    el.addEventListener('blur', hideTip);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Data
+  // ---------------------------------------------------------------------------
+  async function load(opts = {}) {
+    if (!state.token) { openLogin(); return; }
+    state.loading = true;
+    $('app').classList.add('loading');
+    $('refreshBtn').classList.add('spin');
+    try {
+      const q = new URLSearchParams();
+      if (state.range === 'custom' && state.from && state.to) { q.set('from', state.from); q.set('to', state.to); }
+      else q.set('range', state.range === 'custom' ? '7d' : state.range);
+      if (state.gran) q.set('gran', state.gran);
+      const res = await fetch(`api/board?${q}`, { headers: { Authorization: `Bearer ${state.token}` }, cache: 'no-store' });
+      if (res.status === 401) {
+        localStorage.removeItem(LS.token);
+        state.token = '';
+        openLogin(t('loginBad'));
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.data = data;
+      state.gran = data.gran;
+      state.lastOk = Date.now();
+      $('errorBar').style.display = 'none';
+      if (opts.fromLogin) { localStorage.setItem(LS.token, state.token); closeLogin(); }
+      render();
+    } catch (err) {
+      const bar = $('errorBar');
+      bar.textContent = t('netErr', { e: err.message || err });
+      bar.style.display = 'block';
+      if (opts.fromLogin) $('loginErr').textContent = err.message || String(err);
+    } finally {
+      state.loading = false;
+      $('app').classList.remove('loading');
+      $('refreshBtn').classList.remove('spin');
+      renderUpdated();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------------
+  function applyStaticI18n() {
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+      el.title = t(el.dataset.i18nLabel);
+    });
+    $('tokenInput').placeholder = t('tokenPh');
+    syncSeg('langSeg', state.lang);
+    syncSeg('loginLangSeg', state.lang);
+    renderRangeLabel();
+  }
+
+  function renderUpdated() {
+    if (!state.lastOk) return;
+    const p = shParts(state.lastOk);
+    $('refreshBtn').title = `${t('refresh')} · ${t('updated', { t: `${pad2(p.h)}:${pad2(p.mi)}` })}`;
+  }
+
+  function syncSeg(id, value, allowed) {
+    $(id).querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.v === value);
+      b.setAttribute('aria-pressed', b.dataset.v === value ? 'true' : 'false');
+      if (allowed) b.disabled = !allowed.includes(b.dataset.v);
+    });
+  }
+
+  function render() {
+    applyStaticI18n();
+    syncSeg('metricSeg', state.metric);
+    syncSeg('stackSeg', state.stackBy);
+    syncSeg('viewSeg', state.view);
+    if (!state.data) return;
+    syncSeg('granSeg', state.gran, state.data.allowed_grans);
+    renderQuotaSelect();
+    renderKpis();
+    renderMain();
+    renderRanking();
+    renderQuotaPanel();
+    renderTimeOfDay();
+    renderUpdated();
+  }
+
+  // ---- Date range picker -----------------------------------------------------
+  function renderRangeLabel() {
+    let label;
+    if (state.range === 'custom') {
+      const a = state.data?.range_start || state.from, b = state.data?.range_end || state.to;
+      label = a === b ? a : `${a} – ${b}`;
+    } else label = t(PRESET_KEY[state.range]);
+    $('rangeLabel').textContent = label;
+    const check = () => { const c = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 3, 'stroke-linecap': 'round', class: 'check' }); c.append(s('path', { d: 'm5 12 5 5 9-10' })); return c; };
+    $('presetList').replaceChildren(...PRESETS.map((p) => h('button', {
+      type: 'button', class: `pop-row${state.range === p ? ' on' : ''}`,
+      onclick: () => { state.range = p; state.gran = ''; closePop(); savePrefs(); renderRangeLabel(); load(); },
+    }, h('span', null, t(PRESET_KEY[p])), check())));
+  }
+  function openPop() {
+    const today = state.data?.today || shToday();
+    const from = $('fromInput'), to = $('toInput');
+    from.max = to.max = today;
+    from.value = state.range === 'custom' ? state.data?.range_start || state.from : state.data?.range_start || today;
+    to.value = state.range === 'custom' ? state.data?.range_end || state.to : today;
+    $('rangePop').hidden = false;
+    $('rangeBtn').setAttribute('aria-expanded', 'true');
+  }
+  function closePop() { $('rangePop').hidden = true; $('rangeBtn').setAttribute('aria-expanded', 'false'); }
+  $('rangeBtn').addEventListener('click', () => ($('rangePop').hidden ? openPop() : closePop()));
+  document.addEventListener('click', (e) => { if (!$('picker').contains(e.target)) closePop(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
+  $('applyRange').addEventListener('click', () => {
+    let a = $('fromInput').value, b = $('toInput').value;
+    if (!a || !b) return;
+    if (a > b) [a, b] = [b, a];
+    Object.assign(state, { range: 'custom', from: a, to: b, gran: '' });
+    closePop(); savePrefs(); renderRangeLabel(); load();
+  });
+
+  // ---- KPIs ------------------------------------------------------------------
+  const ALL = '*';
+  function knownGroups() {
+    const d = state.data;
+    return [...new Set([...(d.quota_group_names || []), ...d.quota.groups])];
+  }
+  function renderQuotaSelect() {
+    const sel = $('quotaGroupSel');
+    const groups = knownGroups();
+    if (state.quotaGroup !== ALL && !groups.includes(state.quotaGroup)) {
+      state.quotaGroup = state.data.quota.groups.find((g) => /gemini/i.test(g)) || state.data.quota.groups[0] || ALL;
+    }
+    sel.replaceChildren(...[ALL, ...groups].map((g) => h('option', { value: g, selected: g === state.quotaGroup ? 'selected' : null }, g === ALL ? t('allModels') : g)));
+    sel.hidden = !groups.length;
+  }
+  // Group whose weekly quota the KPI shows: the selected one, or the main (Gemini) pool for "All".
+  const kpiGroup = () => (state.quotaGroup !== ALL ? state.quotaGroup
+    : state.data.quota.groups.find((g) => /gemini/i.test(g)) || state.data.quota.groups[0] || '');
+  function totals() {
+    const r = state.data.range_ranking;
+    return { usd: r.reduce((a, x) => a + x.total_usd, 0), tokens: r.reduce((a, x) => a + x.total_tokens, 0) };
+  }
+  // Current weekly remaining for one group (same numbers as the quota card).
+  function currentWeekly(group) {
+    const g = quotaGroups().find((x) => x.name === group);
+    const w = g && g.windows.find((x) => x.win === 'weekly');
+    return w ? w.f : null;
+  }
+  function renderKpis() {
+    const d = state.data;
+    const tot = totals();
+    const ranking = [...d.range_ranking].sort((a, b) => rankValue(b) - rankValue(a));
+    const top = ranking[0];
+    const totV = state.metric === 'usd' ? tot.usd : tot.tokens;
+    const tile = (label, value, foot) => h('div', { class: 'kpi' },
+      h('div', { class: 'kpi-label' }, label), h('div', { class: 'kpi-value num' }, value), h('div', { class: 'kpi-foot num' }, foot || ''));
+    const qg = kpiGroup();
+    const q = qg ? currentWeekly(qg) : null;
+    $('kpis').replaceChildren(
+      tile(t('kpiTotal'), fmtMetric(totV), fmtAlt(tot.usd, tot.tokens)),
+      tile(t('kpiMembers'), String(d.range_ranking.length), `/ ${d.members.length}`),
+      tile(t('kpiTop'), top ? [h('span', { class: 'dot', style: `background:${memberColor(top.member)};width:10px;height:10px` }), top.member] : '—',
+        top && totV ? `${fmtMetric(rankValue(top))} · ${Math.round((rankValue(top) / totV) * 100)}%` : ''),
+      tile(t('kpiQuota'), q != null ? [statusIcon(q), fmtPct(q)] : '—', q != null ? qg : ''),
+    );
+  }
+
+  // ---- Usage chart -------------------------------------------------------------
+  function stackSeries() {
+    const d = state.data;
+    const buckets = d.series.buckets;
+    const group = state.quotaGroup;
+    const modelGroups = d.model_groups || {};
+    // Entries of one bucket, limited to the selected quota group.
+    const entries = (b) => {
+      if (state.stackBy === 'member') return Object.entries(group === ALL ? b.members : (b.groups || {})[group] || {});
+      const all = Object.entries(b.models);
+      return group === ALL ? all : all.filter(([k]) => modelGroups[k] === group);
+    };
+    const totalsBy = {};
+    for (const b of buckets) for (const [k, pair] of entries(b)) totalsBy[k] = (totalsBy[k] || 0) + pick(pair);
+    let keys = Object.keys(totalsBy).filter((k) => totalsBy[k] > 0);
+    let color, label, fold = new Set();
+    if (state.stackBy === 'member') {
+      keys.sort((a, b) => d.members.indexOf(a) - d.members.indexOf(b));
+      color = memberColor; label = (k) => k;
+    } else {
+      keys.sort((a, b) => totalsBy[b] - totalsBy[a]);
+      if (keys.length > PALETTE.length) { fold = new Set(keys.slice(PALETTE.length - 1)); keys = keys.slice(0, PALETTE.length - 1); }
+      const stable = [...keys].sort();
+      color = (k) => (k === '__other' ? OTHER_COLOR : PALETTE[stable.indexOf(k)]);
+      label = (k) => (k === '__other' ? t('other') : modelName(k));
+      if (fold.size) keys.push('__other');
+    }
+    const values = buckets.map((b) => {
+      const row = {};
+      for (const [k, pair] of entries(b)) {
+        const key = fold.has(k) ? '__other' : k;
+        row[key] = (row[key] || 0) + pick(pair);
+      }
+      return row;
+    });
+    return { keys, color, label, values };
+  }
+
+  function renderMain() {
+    const d = state.data;
+    const series = stackSeries();
+    const quotaPts = state.quotaGroup !== ALL ? d.quota.series[state.quotaGroup] || [] : [];
+    const hasQuota = quotaPts.some((p) => p.avg != null);
+    const legend = series.keys.map((k) => h('span', null, h('i', { class: 'key-rect', style: `background:${series.color(k)}` }), series.label(k)));
+    if (hasQuota) legend.push(h('span', null, h('i', { class: 'key-line', style: 'background:var(--ink-line)' }), t('quotaLine')));
+    $('mainLegend').replaceChildren(...legend);
+    $('mainChart').hidden = state.view !== 'chart';
+    $('mainTable').hidden = state.view !== 'table';
+    if (state.view === 'table') renderMainTable(series, quotaPts, hasQuota);
+    else drawMainChart(series, quotaPts, hasQuota);
+  }
+
+  // Four equal steps on a round number, so the right axis lands on 0/25/50/75/100%.
+  function niceMax4(v) {
+    if (!(v > 0)) return 1;
+    const raw = v / 4;
+    const e = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * e).find((x) => x >= raw);
+    return step * 4;
+  }
+
+  function drawMainChart(series, quotaPts, hasQuota) {
+    const box = $('mainChart');
+    const d = state.data;
+    const buckets = d.series.buckets;
+    const gran = d.series.gran;
+    const W = Math.max(320, box.clientWidth || 800);
+    const M = { l: 52, r: hasQuota ? 44 : 8 };
+    const top = 12, plotH = 260, axisH = 24;
+    const H = top + plotH + axisH;
+    const plotW = W - M.l - M.r;
+    const n = buckets.length;
+    const band = plotW / Math.max(1, n);
+    const barW = Math.max(1, Math.min(28, band * 0.66));
+    const xAt = (i) => M.l + band * i + band / 2;
+    const base = top + plotH;
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': t('usage') });
+
+    // Left axis: usage. Right axis: weekly quota left (0-100%) on the same gridlines.
+    const TICKS = 4;
+    const stackTotals = series.values.map((row) => Object.values(row).reduce((a, v) => a + v, 0));
+    const maxV = niceMax4(Math.max(0, ...stackTotals));
+    const by = (v) => base - (v / maxV) * plotH;
+    const qy = (f) => base - f * plotH;
+    for (let i = 0; i <= TICKS; i++) {
+      const y = base - (plotH / TICKS) * i;
+      svg.append(s('line', { x1: M.l, x2: W - M.r, y1: y, y2: y, stroke: i === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }));
+      svg.append(svgText({ x: M.l - 8, y: y + 4, 'text-anchor': 'end', class: 'num' }, fmtMetric((maxV / TICKS) * i)));
+      if (hasQuota) svg.append(svgText({ x: W - M.r + 8, y: y + 4, 'text-anchor': 'start', class: 'num', style: 'fill:var(--text)' }, `${(100 / TICKS) * i}%`));
+    }
+
+    const hl = s('rect', { x: 0, y: top, width: band, height: plotH, fill: 'rgba(17,24,39,0.04)', rx: 4, visibility: 'hidden' });
+    svg.append(hl);
+    const GAP = band > 6 ? 2 : 0;
+    series.values.forEach((row, i) => {
+      const x = xAt(i) - barW / 2;
+      let acc = 0;
+      const present = series.keys.filter((k) => row[k] > 0);
+      present.forEach((k, j) => {
+        const y0 = by(acc), y1 = by(acc + row[k]);
+        acc += row[k];
+        let hgt = y0 - y1 - (j > 0 ? GAP : 0);
+        if (hgt <= 0.4) hgt = 0.6;
+        const ty = y0 - (j > 0 ? GAP : 0) - hgt;
+        const r = j === present.length - 1 ? Math.min(4, barW / 2, hgt) : 0;
+        const dPath = r > 0
+          ? `M${x},${ty + hgt}V${ty + r}Q${x},${ty} ${x + r},${ty}H${x + barW - r}Q${x + barW},${ty} ${x + barW},${ty + r}V${ty + hgt}Z`
+          : `M${x},${ty + hgt}V${ty}H${x + barW}V${ty + hgt}Z`;
+        svg.append(s('path', { d: dPath, fill: series.color(k) }));
+      });
+    });
+
+    // Quota line drawn over the bars, with a white halo so it stays readable on top of them
+    if (hasQuota) {
+      const segs = []; let cur = [];
+      quotaPts.forEach((p, i) => { if (p.avg == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([xAt(i), qy(p.avg)]); });
+      if (cur.length) segs.push(cur);
+      for (const seg of segs) {
+        if (seg.length === 1) { svg.append(s('circle', { cx: seg[0][0], cy: seg[0][1], r: 3, fill: 'var(--ink-line)' })); continue; }
+        const line = seg.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+        svg.append(s('path', { d: line, fill: 'none', stroke: 'var(--surface)', 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: 0.9 }));
+        svg.append(s('path', { d: line, fill: 'none', stroke: 'var(--ink-line)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      }
+      const lastIdx = quotaPts.map((p) => p.avg != null).lastIndexOf(true);
+      if (lastIdx >= 0) {
+        const lx = xAt(lastIdx), ly = qy(quotaPts[lastIdx].avg);
+        svg.append(s('circle', { cx: lx, cy: ly, r: 4, fill: 'var(--ink-line)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+        const anchor = lx > W - M.r - 50 ? 'end' : 'start';
+        const label = svgText({ x: anchor === 'end' ? lx - 8 : lx + 8, y: Math.max(top + 10, ly - 8), 'text-anchor': anchor, class: 'num',
+          style: 'fill:var(--text);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px' }, fmtPct(quotaPts[lastIdx].avg));
+        svg.append(label);
+      }
+    }
+
+    // X axis labels, thinned so they never collide
+    const labelEvery = Math.max(1, Math.ceil(64 / band));
+    const step = gran === '5h' ? 5 : 1;
+    buckets.forEach((b, i) => {
+      if ((n - 1 - i) % labelEvery !== 0) return;
+      const p = shParts(b.t);
+      const txt = gran === '1d' ? fmtDay(b.t) : (p.h < step || i === 0 ? fmtDay(b.t) : `${pad2(p.h)}:00`);
+      svg.append(svgText({ x: xAt(i), y: base + 17, 'text-anchor': 'middle', class: 'num' }, txt));
+    });
+
+    // Crosshair + one tooltip with every series
+    const cross = s('line', { y1: top, y2: base, stroke: '#9ca3af', 'stroke-width': 1, 'stroke-dasharray': '3 3', visibility: 'hidden' });
+    const qDot = s('circle', { r: 4.5, fill: 'var(--ink-line)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' });
+    const overlay = s('rect', { x: M.l, y: top, width: plotW, height: plotH, fill: 'transparent', class: 'overlay', tabindex: 0, 'aria-label': t('usage') });
+    svg.append(cross, qDot, overlay);
+    let focusIdx = n - 1;
+    const showAt = (i, cx, cy) => {
+      if (i < 0 || i >= n) return;
+      focusIdx = i;
+      const x = xAt(i);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+      hl.setAttribute('x', M.l + band * i); hl.setAttribute('visibility', 'visible');
+      const qp = quotaPts[i];
+      if (hasQuota && qp && qp.avg != null) { qDot.setAttribute('cx', x); qDot.setAttribute('cy', qy(qp.avg)); qDot.setAttribute('visibility', 'visible'); }
+      else qDot.setAttribute('visibility', 'hidden');
+      const row = series.values[i];
+      showTip((el) => {
+        el.append(h('div', { class: 'tt-title num' }, fmtBucketRange(buckets[i].t, d.series.bucket_ms, gran)));
+        if (hasQuota) {
+          el.append(tipRow('var(--ink-line)', t('quotaLine'), qp && qp.avg != null ? fmtPct(qp.avg) : '—'));
+          el.append(h('div', { class: 'tt-sep' }));
+        }
+        for (const k of series.keys.filter((k) => row[k] > 0).sort((a, b) => row[b] - row[a])) el.append(tipRow(series.color(k), series.label(k), fmtMetric(row[k])));
+        el.append(tipRow(null, t('total'), fmtMetric(stackTotals[i])));
+      }, cx, cy);
+    };
+    overlay.addEventListener('pointermove', (e) => {
+      const rect = svg.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (W / rect.width);
+      showAt(Math.min(n - 1, Math.max(0, Math.floor((px - M.l) / band))), e.clientX, e.clientY);
+    });
+    const hide = () => { cross.setAttribute('visibility', 'hidden'); hl.setAttribute('visibility', 'hidden'); qDot.setAttribute('visibility', 'hidden'); hideTip(); };
+    overlay.addEventListener('pointerleave', hide);
+    overlay.addEventListener('blur', hide);
+    const keyShow = () => { const r = svg.getBoundingClientRect(); showAt(focusIdx, r.left + (xAt(focusIdx) / W) * r.width, r.top + 40); };
+    overlay.addEventListener('focus', keyShow);
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { focusIdx = Math.max(0, focusIdx - 1); keyShow(); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { focusIdx = Math.min(n - 1, focusIdx + 1); keyShow(); e.preventDefault(); }
+    });
+
+    box.replaceChildren(svg);
+    if (!series.keys.length) {
+      box.append(h('div', { class: 'empty', style: `position:absolute;left:${M.l}px;right:${M.r}px;top:${top + plotH / 2 - 30}px` }, t('noData')));
+    }
+  }
+
+  function renderMainTable(series, quotaPts, hasQuota) {
+    const d = state.data;
+    const head = h('tr', null, h('th', null, t('time')), series.keys.map((k) => h('th', null, series.label(k))), h('th', null, t('total')), hasQuota ? h('th', null, t('quotaLine')) : null);
+    const rows = d.series.buckets.map((b, i) => {
+      const row = series.values[i];
+      const total = Object.values(row).reduce((a, v) => a + v, 0);
+      const q = quotaPts[i];
+      return h('tr', null, h('td', { class: 'num' }, fmtBucket(b.t, d.series.gran)),
+        series.keys.map((k) => h('td', { class: 'num' }, row[k] ? fmtMetric(row[k]) : '·')),
+        h('td', { class: 'num' }, fmtMetric(total)),
+        hasQuota ? h('td', { class: 'num' }, q && q.avg != null ? fmtPct(q.avg) : '·') : null);
+    }).reverse();
+    $('mainTable').replaceChildren(h('div', { class: 'table-wrap' }, h('table', { class: 'data' }, h('thead', null, head), h('tbody', null, rows))));
+  }
+
+  // ---- Ranking (details live in the hover card) --------------------------------
+  function renderRanking() {
+    const list = [...state.data.range_ranking].sort((a, b) => rankValue(b) - rankValue(a) || a.member.localeCompare(b.member));
+    if (!list.length) { $('rankList').replaceChildren(h('div', { class: 'empty' }, t('noData'))); return; }
+    const maxV = Math.max(...list.map(rankValue)) || 1;
+    const sum = list.reduce((a, r) => a + rankValue(r), 0) || 1;
+    $('rankList').replaceChildren(...list.map((r, i) => {
+      const v = rankValue(r);
+      const row = h('div', { class: 'rank-row', tabindex: 0 },
+        h('div', { class: `rank-no num${i < 3 ? ' top' : ''}` }, String(i + 1)),
+        h('div', { style: 'min-width:0' },
+          h('div', { class: 'who-name' }, h('span', { class: 'dot', style: `background:${memberColor(r.member)}` }), r.member),
+          h('div', { class: 'track' }, h('i', { style: `width:${(v / maxV) * 100}%;background:${memberColor(r.member)}` }))),
+        h('div', { class: 'amount num' }, h('b', null, fmtMetric(v)), h('div', null, `${Math.round((v / sum) * 100)}%`)));
+      hoverTip(row, (el) => {
+        el.append(h('div', { class: 'tt-title' }, r.member));
+        el.append(tipRow(null, t('input'), fmtTok(r.input_tokens)), tipRow(null, t('output'), fmtTok(r.output_tokens)),
+          tipRow(null, t('cache'), fmtTok(r.cache_read_tokens)), tipRow(null, t('thought'), fmtTok(r.thought_tokens)));
+        const mTotal = r.models.reduce((a, m) => a + modelValue(m), 0) || 1;
+        const models = r.models.filter((m) => modelValue(m) > 0).slice(0, 4);
+        if (models.length) {
+          el.append(h('div', { class: 'tt-sep' }));
+          for (const m of models) el.append(tipRow(null, m.display_name, `${Math.round((modelValue(m) / mTotal) * 100)}%`));
+        }
+        el.append(h('div', { class: 'tt-sep' }), tipRow(null, t('devices'), String(r.device_count)), tipRow(null, t('lastSync'), fmtAgo(r.last_updated_at)));
+      });
+      return row;
+    }));
+  }
+
+  // ---- Quota: shared by the family group, so show one meter per group/window -------
+  function quotaGroups() {
+    const byGroup = new Map();
+    for (const m of state.data.quota.current) {
+      for (const g of m.groups) {
+        const windows = byGroup.get(g.name) || new Map();
+        byGroup.set(g.name, windows);
+        for (const b of g.buckets) {
+          const w = windows.get(b.window) || { fr: [], resets: [] };
+          windows.set(b.window, w);
+          w.fr.push(b.remaining_fraction);
+          const ms = Date.parse(b.reset_time || '');
+          if (Number.isFinite(ms)) w.resets.push(ms);
+        }
+      }
+    }
+    return [...byGroup.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, windows]) => ({
+      name,
+      windows: [...windows.entries()].sort((a, b) => (a[0] !== 'weekly') - (b[0] !== 'weekly') || a[0].localeCompare(b[0]))
+        .map(([win, w]) => ({ win, f: w.fr.reduce((a, x) => a + x, 0) / w.fr.length, reset: w.resets.length ? Math.min(...w.resets) : null })),
+    }));
+  }
+  function renderQuotaPanel() {
+    const panel = $('quotaPanel');
+    const groups = quotaGroups();
+    if (!groups.length) { panel.replaceChildren(h('div', { class: 'empty' }, '—')); return; }
+    const now = state.data.now_ms;
+    const clock = () => { const c = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }); c.append(s('path', { d: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5' })); return c; };
+    panel.replaceChildren(...groups.map((g) => h('div', { class: 'q-group' },
+      h('div', { class: 'q-name' }, g.name),
+      g.windows.map((w) => h('div', { class: 'q-bar' },
+        h('span', { class: 'win' }, w.win === 'weekly' ? t('weekly') : w.win === '5h' ? t('fiveH') : w.win),
+        h('div', { class: 'track' }, h('i', { style: `width:${w.f * 100}%;background:${quotaColor(w.f)}` })),
+        h('span', { class: 'val num' }, statusIcon(w.f), fmtPct(w.f)),
+        h('span', { class: 'reset num' }, w.reset && w.reset > now && w.f < 1 ? [clock(), fmtDuration(w.reset - now)] : ''))))));
+  }
+
+  // ---- Time of day ------------------------------------------------------------------
+  function renderTimeOfDay() {
+    const d = state.data;
+    const hod = d.hour_of_day;
+    const members = Object.keys(hod).sort((a, b) => d.members.indexOf(a) - d.members.indexOf(b));
+    const all = Array.from({ length: 24 }, (_, i) => members.reduce((a, m) => a + pick(hod[m][i]), 0));
+    const total = all.reduce((a, v) => a + v, 0);
+    const segDefs = [['night', 0, 6], ['morning', 6, 12], ['afternoon', 12, 18], ['evening', 18, 24]];
+    $('todSegments').replaceChildren(...segDefs.map(([key, a, b]) => {
+      const v = all.slice(a, b).reduce((x, y) => x + y, 0);
+      const share = total ? v / total : 0;
+      return h('div', { class: 'tod-seg' },
+        h('div', { class: 'label' }, h('span', null, t(key)), h('span', { class: 'num' }, `${pad2(a)}–${pad2(b)}`)),
+        h('div', { class: 'value num' }, h('b', null, fmtMetric(v)), h('span', null, `${Math.round(share * 100)}%`)),
+        h('div', { class: 'track' }, h('i', { style: `width:${share * 100}%` })));
+    }));
+
+    const heat = $('heatmap');
+    if (!total) { heat.style.gridTemplateColumns = '1fr'; heat.replaceChildren(h('div', { class: 'empty' }, t('noData'))); $('heatScale').replaceChildren(); return; }
+    const rows = [{ key: t('total'), vals: all, color: null }, ...members.map((m) => ({ key: m, vals: hod[m].map(pick), color: memberColor(m) }))];
+    const maxCell = Math.max(...members.flatMap((m) => hod[m].map(pick)), 0) || 1;
+    const maxAll = Math.max(...all) || 1;
+    heat.style.gridTemplateColumns = ' 96px repeat(24, minmax(0, 1fr))';
+    const cells = [h('div')];
+    for (let i = 0; i < 24; i++) cells.push(h('div', { class: 'col-label num' }, i % 3 === 0 ? pad2(i) : ''));
+    rows.forEach((row, ri) => {
+      cells.push(h('div', { class: 'row-label', style: ri === 0 ? 'color:var(--text);font-weight:600' : null }, row.color ? h('span', { class: 'dot', style: `background:${row.color}` }) : null, row.key));
+      row.vals.forEach((v, hr) => {
+        const ratio = v / (ri === 0 ? maxAll : maxCell);
+        const bg = v > 0 ? HEAT_RAMP[Math.min(HEAT_RAMP.length - 1, Math.floor(ratio * (HEAT_RAMP.length - 1) + 0.999))] : 'var(--surface-2)';
+        const cell = h('div', { class: 'cell', style: `background:${bg}`, tabindex: 0, 'aria-label': `${row.key} ${pad2(hr)}:00 ${fmtMetric(v)}` });
+        hoverTip(cell, (el) => {
+          el.append(h('div', { class: 'tt-title num' }, `${pad2(hr)}:00 – ${pad2((hr + 1) % 24)}:00`));
+          el.append(tipRow(row.color, row.key, fmtMetric(v)));
+        });
+        cells.push(cell);
+      });
+    });
+    heat.replaceChildren(...cells);
+    $('heatScale').replaceChildren(h('span', { class: 'num' }, '0'), h('span', { class: 'ramp', style: `background:linear-gradient(90deg, ${HEAT_RAMP.join(',')})` }), h('span', { class: 'num' }, fmtMetric(maxCell)));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Login
+  // ---------------------------------------------------------------------------
+  function openLogin(msg) {
+    applyStaticI18n();
+    $('loginErr').textContent = msg || '';
+    $('loginModal').style.display = 'flex';
+    setTimeout(() => $('tokenInput').focus(), 30);
+  }
+  function closeLogin() { $('loginModal').style.display = 'none'; }
+  $('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('tokenInput').value.trim();
+    if (!v) return;
+    state.token = v;
+    load({ fromLogin: true });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Controls
+  // ---------------------------------------------------------------------------
+  function bindSeg(id, onPick) {
+    $(id).addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.disabled) return;
+      onPick(b.dataset.v);
+      savePrefs();
+    });
+  }
+  const setLang = (v) => { state.lang = v; localStorage.setItem(LS.lang, v); render(); };
+  bindSeg('langSeg', setLang);
+  bindSeg('loginLangSeg', setLang);
+  bindSeg('granSeg', (v) => { state.gran = v; load(); });
+  bindSeg('metricSeg', (v) => { state.metric = v; render(); });
+  bindSeg('stackSeg', (v) => { state.stackBy = v; render(); });
+  bindSeg('viewSeg', (v) => { state.view = v; render(); });
+  $('quotaGroupSel').addEventListener('change', (e) => { state.quotaGroup = e.target.value; savePrefs(); render(); });
+  $('refreshBtn').addEventListener('click', () => load());
+  $('logoutBtn').addEventListener('click', () => { localStorage.removeItem(LS.token); state.token = ''; $('tokenInput').value = ''; openLogin(); });
+
+  let resizeTimer;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => state.data && state.view === 'chart' && renderMain(), 120); }).observe($('mainChart'));
+  setInterval(() => { if (state.token && !state.loading && document.visibilityState === 'visible') load(); }, 60000);
+
+  if (legacyToken && !localStorage.getItem(LS.token)) { localStorage.setItem(LS.token, legacyToken); localStorage.removeItem('agy_family_board_token'); }
+  render();
+  if (state.token) load(); else openLogin();
+})();
+</script>
+</body>
+</html>
