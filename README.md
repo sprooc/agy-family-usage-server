@@ -68,9 +68,10 @@ CONF
 
 ## Model catalog
 
-`models_catalog.json` has three parts:
+`models_catalog.json` has these parts:
 
 - `enum_aliases`: reported model keys or numeric IDs → canonical model keys. Clients name models from Antigravity's labels (`Gemini 4 Neon (XHigh)` → `gemini-4-neon`), so this is mostly for labels that are not model names (`orchestrator-neon`) and for rows that arrive as `model-<id>`. Google reassigns numeric IDs over time, so ID entries are a best-effort fallback. Changes re-label and re-price stored reports at once.
+- `legacy_aliases`: renames that apply only to rows reported by clients older than `before_client_version`, for model names an old client got wrong. Plugin versions before 1.3.0 reported Gemini 4 Neon as `gemini-3.8-flash` and Gemini 4 Carbon as `gemini-3.1-flash-lite`.
 - `models`: display name, provider and price (USD per million input / output / cache-read / thinking tokens) per canonical key.
 - `quota_groups`: which `agy usage` quota group a model draws from, matched by provider and then by ID prefix (a model entry can also set `quota_group`). The board uses this to show one group's usage under that group's quota line.
 
