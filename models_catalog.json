@@ -1,0 +1,141 @@
+{
+  "version": "2026-12-11",
+  "enum_aliases": {
+    "1400": "claude-sonnet-4-5",
+    "1401": "claude-sonnet-4-5",
+    "1402": "claude-sonnet-5-5",
+    "1403": "claude-opus-5-5",
+    "1420": "gemini-3.1-flash-lite",
+    "1427": "gemini-3.1-flash-lite",
+    "1432": "gemini-4-hydrogen",
+    "1465": "gemini-3.8-flash",
+    "1525": "gemini-4-hydrogen",
+    "1526": "gemini-4-hydrogen",
+    "1530": "gemini-4-argon",
+    "1531": "gemini-4-neon",
+    "1532": "gemini-3.8-flash",
+    "1533": "claude-sonnet-5-5",
+    "1537": "gemini-4-carbon",
+    "1669": "gemini-4-hydrogen"
+  },
+  "quota_groups": [
+    {
+      "name": "Gemini Models",
+      "providers": [
+        "google"
+      ],
+      "prefixes": [
+        "gemini"
+      ]
+    },
+    {
+      "name": "Claude and GPT models",
+      "providers": [
+        "anthropic",
+        "openai"
+      ],
+      "prefixes": [
+        "claude",
+        "gpt"
+      ]
+    }
+  ],
+  "models": {
+    "gemini-4-hydrogen": {
+      "display_name": "Gemini 4 Hydrogen",
+      "provider": "google",
+      "input": 2.0,
+      "output": 12.0,
+      "cache_read": 0.2,
+      "thought": 12.0
+    },
+    "gemini-4-argon": {
+      "display_name": "Gemini 4 Argon",
+      "provider": "google",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "thought": 10.0
+    },
+    "gemini-4-neon": {
+      "display_name": "Gemini 4 Neon",
+      "provider": "google",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "thought": 10.0
+    },
+    "gemini-4-carbon": {
+      "display_name": "Gemini 4 Carbon",
+      "provider": "google",
+      "input": 0.5,
+      "output": 3.0,
+      "cache_read": 0.05,
+      "thought": 3.0
+    },
+    "gemini-3.8-flash": {
+      "display_name": "Gemini 3.8 Flash",
+      "provider": "google",
+      "input": 0.5,
+      "output": 3.0,
+      "cache_read": 0.05,
+      "thought": 3.0
+    },
+    "gemini-3.1-pro": {
+      "display_name": "Gemini 3.1 Pro",
+      "provider": "google",
+      "input": 2.0,
+      "output": 12.0,
+      "cache_read": 0.2,
+      "thought": 12.0
+    },
+    "gemini-3.1-flash-lite": {
+      "display_name": "Gemini 3.1 Flash Lite",
+      "provider": "google",
+      "input": 0.1,
+      "output": 0.4,
+      "cache_read": 0.01,
+      "thought": 0.4
+    },
+    "gemini-2.5-pro": {
+      "display_name": "Gemini 2.5 Pro",
+      "provider": "google",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "thought": 10.0
+    },
+    "gemini-2.5-flash": {
+      "display_name": "Gemini 2.5 Flash",
+      "provider": "google",
+      "input": 0.3,
+      "output": 2.5,
+      "cache_read": 0.03,
+      "thought": 2.5
+    },
+    "claude-sonnet-4-5": {
+      "display_name": "Claude Sonnet 4.5",
+      "provider": "anthropic",
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.3,
+      "thought": 15.0
+    },
+    "claude-sonnet-5-5": {
+      "display_name": "Claude Sonnet 5.5",
+      "provider": "anthropic",
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.3,
+      "thought": 15.0
+    },
+    "claude-opus-5-5": {
+      "display_name": "Claude Opus 5.5",
+      "provider": "anthropic",
+      "input": 5.0,
+      "output": 25.0,
+      "cache_read": 0.5,
+      "thought": 25.0
+    }
+  }
+}
